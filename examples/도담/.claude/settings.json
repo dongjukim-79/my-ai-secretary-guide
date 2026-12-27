@@ -8,17 +8,12 @@
       "Read(./outputs/**)",
       "Glob",
       "Grep",
-      "Write(./notes/**)",
-      "Write(./outputs/**)",
       "Edit(./notes/**)",
       "Edit(./outputs/**)"
     ],
     "ask": [
-      "Write(./CLAUDE.md)",
       "Edit(./CLAUDE.md)",
-      "Write(./.claude/**)",
       "Edit(./.claude/**)",
-      "Write(./사용법.md)",
       "Edit(./사용법.md)"
     ],
     "deny": [
@@ -28,7 +23,8 @@
       "Read(./**/*.key)",
       "Read(./**/*.pem)",
       "Bash",
-      "PowerShell"
+      "PowerShell",
+      "mcp__*"
     ]
   },
   "hooks": {
