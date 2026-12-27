@@ -27,13 +27,8 @@
       "Read(./**/.env)",
       "Read(./**/*.key)",
       "Read(./**/*.pem)",
-      "Bash(rm:*)",
-      "Bash(rmdir:*)",
-      "Bash(trash:*)",
-      "Bash(mail:*)",
-      "Bash(sendmail:*)",
-      "Bash(mutt:*)",
-      "Bash(msmtp:*)"
+      "Bash",
+      "PowerShell"
     ]
   },
   "hooks": {
