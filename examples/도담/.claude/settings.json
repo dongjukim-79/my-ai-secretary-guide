@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(./CLAUDE.md)",
+      "Read(./사용법.md)",
+      "Read(./refs/**)",
+      "Read(./notes/**)",
+      "Read(./outputs/**)",
+      "Glob",
+      "Grep",
+      "Write(./notes/**)",
+      "Write(./outputs/**)",
+      "Edit(./notes/**)",
+      "Edit(./outputs/**)"
+    ],
+    "ask": [
+      "Write(./CLAUDE.md)",
+      "Edit(./CLAUDE.md)",
+      "Write(./.claude/**)",
+      "Edit(./.claude/**)",
+      "Write(./사용법.md)",
+      "Edit(./사용법.md)"
+    ],
+    "deny": [
+      "Read(./refs/개인정보/**)",
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./**/*.key)",
+      "Read(./**/*.pem)",
+      "Bash(rm:*)",
+      "Bash(rmdir:*)",
+      "Bash(trash:*)",
+      "Bash(mail:*)",
+      "Bash(sendmail:*)",
+      "Bash(mutt:*)",
+      "Bash(msmtp:*)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=$(date +%u); case $d in 1) w=월;; 2) w=화;; 3) w=수;; 4) w=목;; 5) w=금;; 6) w=토;; 7) w=일;; esac; echo \"[오늘] $(date '+%Y-%m-%d') ($w) $(date '+%H:%M')\""
+          }
+        ]
+      }
+    ]
+  }
+}

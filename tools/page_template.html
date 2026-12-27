@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 AI 비서 만들기</title>
+<meta name="description" content="프롬프트 하나를 붙여 넣으면 인터뷰부터 시작해 내 업무 비서를 만들어 주는 안내서">
+<meta property="og:title" content="나만의 AI 비서 만들기">
+<meta property="og:description" content="프롬프트 하나를 붙여 넣으면 인터뷰부터 시작해 내 업무 비서를 만들어 주는 안내서">
+<meta property="og:image" content="https://dongjukim-79.github.io/my-ai-secretary-guide/images/mobile_1_briefing.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 한 줄 기둥(본문 46rem) + 넓은 화면에서만 표지 옆에 폰 화면. 사람(하린·서린·가린)마다 계절 색을 붙인다. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --sunk: #eef0f4; --line: #dde1e8;
+  --fg: #1a1e26; --muted: #5b6372; --accent: #0a6cdf; --accent-ink: #ffffff;
+  --harin: #c8621c; --seorin: #3d5f86; --garin: #7d6233;
+  --ok: #1f8a4c; --stop: #c23a3a; --ask: #a86b00;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171c; --surface: #1c2027; --sunk: #232831; --line: #323945;
+  --fg: #e9ecf1; --muted: #a3abb9; --accent: #5aa2ff; --accent-ink: #0b1320;
+  --harin: #f0a066; --seorin: #8fb1d9; --garin: #d2b27a;
+  --ok: #5cc98a; --stop: #f08080; --ask: #e2b04f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14171c; --surface: #1c2027; --sunk: #232831; --line: #323945;
+  --fg: #e9ecf1; --muted: #a3abb9; --accent: #5aa2ff; --accent-ink: #0b1320;
+  --harin: #f0a066; --seorin: #8fb1d9; --garin: #d2b27a;
+  --ok: #5cc98a; --stop: #f08080; --ask: #e2b04f; color-scheme: dark }
+
+* { box-sizing: border-box }
+img { max-width: 100%; height: auto; display: block }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4rem;
+  word-break: keep-all; overflow-wrap: anywhere }
+.wrap { max-width: 46rem; margin: 0 auto }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0 }
+h1 { font-size: clamp(2rem, 6vw, 2.9rem); font-weight: 700; letter-spacing: -0.02em }
+h2 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.01em }
+h3 { font-size: 1.1rem; font-weight: 600 }
+p { margin: 0 }
+a { color: var(--accent) }
+code, pre, kbd { font-family: var(--mono); font-size: 0.88em }
+code { background: var(--sunk); padding: 0.1em 0.35em; border-radius: 4px }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.06em; color: var(--muted); font-weight: 600 }
+.muted { color: var(--muted) }
+section { display: grid; gap: 1.1rem; padding-block: 2.6rem 0 }
+section > .eyebrow + h2 { margin-top: -0.6rem }
+
+/* 표지 */
+.hero { display: grid; gap: 2rem; padding-block: 3rem 0; align-items: center }
+.hero .text { display: grid; gap: 1rem; min-width: 0 }
+.lead { font-size: 1.12rem; color: var(--muted) }
+.cast { display: flex; flex-wrap: wrap; gap: 0.5rem }
+.chip { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.75rem 0.3rem 0.35rem; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--surface); font-size: 0.9rem }
+.chip img { width: 1.7rem; height: 1.7rem; border-radius: 50%; object-fit: cover }
+.chip b { font-weight: 600 }
+.chip.h b { color: var(--harin) } .chip.s b { color: var(--seorin) } .chip.g b { color: var(--garin) }
+.phone { width: min(260px, 70vw); justify-self: center; border-radius: 28px; border: 6px solid var(--fg); overflow: hidden; background: var(--surface);
+  box-shadow: 0 18px 40px -18px rgba(10, 30, 60, 0.35) }
+.phone img { display: block; width: 100% }
+@media (min-width: 760px) { .hero { grid-template-columns: 1fr auto } }
+
+/* 네 부품 */
+.parts { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)) }
+.part { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; display: grid; gap: 0.35rem; min-width: 0 }
+.part .k { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; font-weight: 600 }
+.part dl { margin: 0.2rem 0 0; display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.7rem; font-size: 0.93rem }
+.part dt { color: var(--muted) } .part dd { margin: 0; min-width: 0 }
+
+/* 화면 캡처 */
+.shots { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)) }
+figure { margin: 0; display: grid; gap: 0.5rem; align-content: start; min-width: 0 }
+figure img { border-radius: 14px; border: 1px solid var(--line); background: var(--surface) }
+figcaption { font-size: 0.9rem; color: var(--muted) }
+figcaption b { color: var(--fg); font-weight: 600 }
+.note { font-size: 0.85rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 0.8rem }
+
+/* 구조도 */
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem }
+.diagram svg { display: block; width: 100%; min-width: 620px; height: auto }
+.d-box { fill: var(--sunk); stroke: var(--line) }
+.d-main { fill: var(--surface); stroke: var(--fg); stroke-width: 1.4 }
+.d-h { stroke: var(--harin); stroke-width: 2; fill: var(--surface) }
+.d-s { stroke: var(--seorin); stroke-width: 2; fill: var(--surface) }
+.d-g { stroke: var(--garin); stroke-width: 2; fill: var(--surface) }
+.d-t { fill: var(--fg); font: 600 14px var(--sans) }
+.d-st { fill: var(--muted); font: 400 12px var(--sans) }
+.d-th { fill: var(--harin); font: 700 15px var(--sans) } .d-ts { fill: var(--seorin); font: 700 15px var(--sans) } .d-tg { fill: var(--garin); font: 700 15px var(--sans) }
+.d-line { stroke: var(--muted); stroke-width: 1.4; fill: none }
+.d-dash { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 4 4 }
+.d-arrow { fill: var(--muted) }
+
+/* 계단 */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
+table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 0.93rem }
+th, td { text-align: left; vertical-align: top; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--line) }
+thead th { background: var(--sunk); font-weight: 600; font-size: 0.85rem; color: var(--muted) }
+tbody tr:last-child td { border-bottom: 0 }
+tbody th { font-weight: 700; white-space: nowrap }
+td:last-child, th:last-child { white-space: nowrap }
+table.wraps { min-width: 0 } table.wraps td:last-child { white-space: normal }
+.here { color: var(--accent); font-weight: 600; font-size: 0.8rem; display: block }
+
+/* 원칙 */
+.rules { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line) }
+.rules li { display: grid; gap: 0.25rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line) }
+.rules li b { font-weight: 600 }
+.tier { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem }
+.tier span { font-size: 0.82rem; padding: 0.1rem 0.6rem; border-radius: 999px; border: 1px solid currentColor }
+.t-ok { color: var(--ok) } .t-ask { color: var(--ask) } .t-stop { color: var(--stop) }
+
+/* 따라 하기 */
+.steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.6rem }
+.steps li::marker { font-weight: 700; color: var(--accent) }
+
+/* 프롬프트 */
+.prompt { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0 }
+.prompt header { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); background: var(--sunk) }
+.prompt header div { display: grid; min-width: 0 }
+.prompt header b { font-weight: 600 }
+.prompt header small { color: var(--muted); font-size: 0.83rem }
+.prompt pre { margin: 0; padding: 1rem; max-height: 26rem; overflow: auto; white-space: pre-wrap; line-height: 1.6; font-size: 0.83rem }
+button.copy { font: 600 0.88rem var(--sans); padding: 0.45rem 0.95rem; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer }
+button.copy:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px }
+details > summary { cursor: pointer; padding: 0.8rem 1rem; font-weight: 600 }
+details > summary small { font-weight: 400; color: var(--muted) }
+details .prompt { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px }
+.cautions { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.45rem }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted) }
+.timeline { display: grid; gap: 0.35rem; font-size: 0.92rem; margin: 0; padding: 0; list-style: none }
+.timeline li { display: grid; grid-template-columns: 3rem 1fr; gap: 0.6rem }
+.timeline time { color: var(--muted); font-variant-numeric: tabular-nums }
+@media (prefers-reduced-motion: no-preference) { button.copy { transition: transform .12s } button.copy:active { transform: scale(.97) } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="text">
+    <span class="eyebrow">개발자가 아니어도 따라 할 수 있는 안내서</span>
+    <h1>나만의 AI 비서 만들기</h1>
+    <p class="lead">제작자가 매일 쓰는 비서 「하린」이 어떻게 만들어졌는지 보고, 같은 방식으로 내 업무 비서를 만드는 법을 정리했습니다. <a href="#prompt">제작 지시 프롬프트</a>를 Claude에 붙여 넣으면 인터뷰부터 시작합니다.</p>
+    <div class="cast">
+      <span class="chip h"><img src="images/harin.jpg" alt=""><span><b>하린</b> 비서실장</span></span>
+      <span class="chip s"><img src="images/seorin.jpg" alt=""><span><b>서린</b> 참모</span></span>
+      <span class="chip g"><img src="images/garin.jpg" alt=""><span><b>가린</b> 민감 자료 실무</span></span>
+    </div>
+  </div>
+  <div class="phone"><img src="images/mobile_0_home.jpg" alt="하린 앱 첫 화면: 하린에게 무엇이든 맡기세요, 추천 요청 단추 다섯 개"></div>
+</header>
+
+<section>
+  <span class="eyebrow">핵심</span>
+  <h2>비서는 네 가지 부품으로 됩니다</h2>
+  <p>모델이 똑똑한 것만으로는 비서가 되지 않습니다. 누구인지 정하는 <b>지침</b>, 일에 손을 대는 <b>도구</b>, 어제 일을 이어 가는 <b>기억</b>, 사고를 막는 <b>안전장치</b>가 있어야 합니다.</p>
+  <div class="parts">
+    <div class="part"><span class="k">지침 · 헌법</span><h3>누구이고, 어떻게 일하나</h3>
+      <dl><dt>하린</dt><dd>작업 폴더의 <code>CLAUDE.md</code> — 정체성·말투·부서·절차·금지</dd><dt>내 비서</dt><dd><code>CLAUDE.md</code> 한 파일, 200줄 안쪽</dd></dl></div>
+    <div class="part"><span class="k">도구 · MCP</span><h3>무엇을 보고 만질 수 있나</h3>
+      <dl><dt>하린</dt><dd>사내 규정, 과거 메일 검색, 받은 공문, 노션, 한글 문서, 미리알림</dd><dt>내 비서</dt><dd>이미 쓰는 커넥터 중 필요한 것만</dd></dl></div>
+    <div class="part"><span class="k">기억 · 노트</span><h3>어제 한 일을 어떻게 이어 가나</h3>
+      <dl><dt>하린</dt><dd>대화 세션 이어 가기 + 작업 노트 + 노션 결정 로그·할 일·일일 결산</dd><dt>내 비서</dt><dd><code>notes/handoff.md</code>·결정로그·프로필</dd></dl></div>
+    <div class="part"><span class="k">안전장치 · 권한</span><h3>무엇을 못 하게 막나</h3>
+      <dl><dt>하린</dt><dd>허용·승인 카드·금지 3등급을 코드와 설정 두 겹으로</dd><dt>내 비서</dt><dd><code>.claude/settings.json</code>의 allow·ask·deny</dd></dl></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">하린이 일하는 모습</span>
+  <h2>물으면 도구로 확인하고, 근거를 붙여 답합니다</h2>
+  <div class="shots">
+    <figure><img src="images/mobile_1_briefing.jpg" alt="아침 브리핑: 노션과 메일을 찾아보고 할 일 3건을 표로 정리, 서린이 기한 두 건을 확인한 메모"><figcaption><b>아침 브리핑.</b> 노션과 메일을 찾아보고 표로 정리합니다. 회신은 "대표님 확인 필요"로 넘기고, 서린이 기한을 다시 확인합니다.</figcaption></figure>
+    <figure><img src="images/mobile_2_seorin.jpg" alt="안전교육 방식 질문에 하린이 혼합형을 추천하고, 서린이 놓친 점·대안·질문을 보탠 카드"><figcaption><b>다른 관점.</b> 결정을 묻는 질문에는 다른 회사 모델인 서린이 놓친 점·대안·되물을 질문을 보탭니다.</figcaption></figure>
+    <figure><img src="images/mobile_3_approval.jpg" alt="규칙 파일 CLAUDE.md 수정 승인 카드: 바뀌는 줄을 보여 주고 거절·승인 단추"><figcaption><b>승인 카드.</b> "앞으로 이렇게 해"라는 말은 규칙 파일 수정안이 되고, 승인을 눌러야 반영됩니다.</figcaption></figure>
+  </div>
+  <p class="note">실제 앱을 시험 모드로 띄워 연출한 대화입니다. 메일·노션 내용은 지어낸 예시입니다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">하린의 구조</span>
+  <h2>본체 하나, 창구 여럿, 일꾼 셋</h2>
+  <div class="diagram" role="img" aria-label="하린 구조도: 휴대폰과 PC 브라우저가 늘 켜 둔 PC의 비서 앱에 접속하고, 앱이 하린·서린·가린 세 일꾼을 부른다. 하린은 규정·메일·공문·노션·한글·미리알림 도구를 쓰고, 서린은 다른 회사 모델로 하린의 답을 다른 관점에서 본다. 가린은 로컬 모델로 민감 자료만 처리하고 요약만 하린에게 보고한다.">
+    <svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrow"/></marker></defs>
+      <rect x="20" y="40" width="150" height="110" rx="12" class="d-box"/>
+      <text x="95" y="72" text-anchor="middle" class="d-t">대표</text>
+      <text x="95" y="96" text-anchor="middle" class="d-st">휴대폰 홈 화면 앱</text>
+      <text x="95" y="116" text-anchor="middle" class="d-st">PC 브라우저 · 음성</text>
+      <text x="95" y="136" text-anchor="middle" class="d-st">회사·집 어디서나</text>
+      <path d="M170 95 H222" class="d-line" marker-end="url(#ar)"/>
+      <text x="196" y="86" text-anchor="middle" class="d-st">사설망</text>
+      <rect x="225" y="30" width="230" height="130" rx="12" class="d-main"/>
+      <text x="340" y="60" text-anchor="middle" class="d-t">비서 앱 (늘 켜 둔 PC)</text>
+      <text x="340" y="84" text-anchor="middle" class="d-st">대화 원문 기록 · 승인 카드</text>
+      <text x="340" y="104" text-anchor="middle" class="d-st">권한 3등급 · 서린 호출 규칙</text>
+      <text x="340" y="124" text-anchor="middle" class="d-st">야간 결산 · 백업 · 미리알림</text>
+      <text x="340" y="144" text-anchor="middle" class="d-st">규칙은 프롬프트가 아니라 코드로</text>
+      <path d="M300 160 V215" class="d-line" marker-end="url(#ar)"/>
+      <path d="M455 95 H540" class="d-dash" marker-end="url(#ar)"/>
+      <text x="497" y="86" text-anchor="middle" class="d-st">답이 나간 뒤</text>
+      <rect x="543" y="40" width="197" height="110" rx="12" class="d-s"/>
+      <text x="641" y="70" text-anchor="middle" class="d-ts">서린 · 참모</text>
+      <text x="641" y="94" text-anchor="middle" class="d-st">다른 회사 모델(GPT)</text>
+      <text x="641" y="114" text-anchor="middle" class="d-st">결정엔 다른 관점</text>
+      <text x="641" y="134" text-anchor="middle" class="d-st">돈·기한·규정엔 확인 메모</text>
+      <rect x="40" y="218" width="430" height="190" rx="12" class="d-h"/>
+      <text x="255" y="248" text-anchor="middle" class="d-th">하린 · 비서실장 (Claude)</text>
+      <text x="255" y="270" text-anchor="middle" class="d-st">작업 폴더의 CLAUDE.md = 헌법 · 대화가 계속 이어짐</text>
+      <rect x="60" y="288" width="122" height="40" rx="8" class="d-box"/><text x="121" y="313" text-anchor="middle" class="d-t">사내 규정</text>
+      <rect x="194" y="288" width="122" height="40" rx="8" class="d-box"/><text x="255" y="313" text-anchor="middle" class="d-t">과거 메일 검색</text>
+      <rect x="328" y="288" width="122" height="40" rx="8" class="d-box"/><text x="389" y="313" text-anchor="middle" class="d-t">받은 공문</text>
+      <rect x="60" y="340" width="122" height="40" rx="8" class="d-box"/><text x="121" y="365" text-anchor="middle" class="d-t">노션 (정본)</text>
+      <rect x="194" y="340" width="122" height="40" rx="8" class="d-box"/><text x="255" y="365" text-anchor="middle" class="d-t">한글 문서</text>
+      <rect x="328" y="340" width="122" height="40" rx="8" class="d-box"/><text x="389" y="365" text-anchor="middle" class="d-t">미리알림</text>
+      <text x="255" y="400" text-anchor="middle" class="d-st">도구는 MCP로 꽂는다</text>
+      <path d="M470 310 H540" class="d-line" marker-end="url(#ar)"/>
+      <path d="M540 340 H472" class="d-dash" marker-end="url(#ar)"/>
+      <text x="505" y="302" text-anchor="middle" class="d-st">지시</text>
+      <text x="505" y="356" text-anchor="middle" class="d-st">요약 보고</text>
+      <rect x="543" y="238" width="197" height="150" rx="12" class="d-g"/>
+      <text x="641" y="268" text-anchor="middle" class="d-tg">가린 · 실무</text>
+      <text x="641" y="292" text-anchor="middle" class="d-st">로컬 모델 (내 서버)</text>
+      <text x="641" y="312" text-anchor="middle" class="d-st">명단 · 개인정보 자료</text>
+      <text x="641" y="332" text-anchor="middle" class="d-st">원문은 기기 밖으로</text>
+      <text x="641" y="350" text-anchor="middle" class="d-st">나가지 않음</text>
+      <text x="641" y="374" text-anchor="middle" class="d-st">하린에겐 요약만</text>
+    </svg>
+  </div>
+  <ol class="timeline">
+    <li><time>1판</time><span>첫 앱: 비서실장 한 명이 부서 여섯 곳에 일을 나누는 구조</span></li>
+    <li><time>2판</time><span>처음부터 다시: 비서실장 + 검증자 두 명만 남긴 최소 완성형, 권한 3등급·승인 카드</span></li>
+    <li><time>3판</time><span>서린을 "모든 답 감사"에서 "다른 관점 참모"로, 민감 자료는 로컬 모델 가린에게</span></li>
+    <li><time>지금</time><span>필요한 도구를 하나씩 붙이는 중</span></li>
+  </ol>
+</section>
+
+<section>
+  <span class="eyebrow">만드는 순서</span>
+  <h2>세 계단으로 올라갑니다</h2>
+  <p>하린도 처음부터 웹앱이 아니었습니다. 이 안내서로는 <b>2계단</b>까지 만들고, 3계단은 설계서까지 받습니다.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>계단</th><th>무엇으로</th><th>할 수 있는 것</th><th>한계</th><th>시간</th></tr></thead>
+    <tbody>
+      <tr><th>1. 프로젝트 비서</th><td>Claude 앱 「프로젝트」의 지침 + 파일 + 커넥터</td><td>정해진 말투·형식으로 답하기, 올린 자료 참고</td><td>기억이 프로젝트 파일뿐, 권한을 세밀하게 못 막음</td><td>10분</td></tr>
+      <tr><th>2. 폴더 비서<span class="here">추천</span></th><td>Claude Code + 비서 폴더(CLAUDE.md · settings · agents · notes)</td><td>부서 나누기, 노트로 기억 잇기, 금지 도구 차단, 명령어</td><td>PC 앞에서만, 내가 열어야 일함</td><td>30분~1시간</td></tr>
+      <tr><th>3. 웹앱 비서 (하린)</th><td>Agent SDK + 상주 PC + 휴대폰 화면</td><td>어디서나 대화, 승인 카드, 다른 모델 교차 확인, 야간 자동 작업</td><td>만들고 고치는 품이 듦</td><td>몇 주</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">하린을 만들며 배운 것</span>
+  <h2>원칙 여섯 가지</h2>
+  <ul class="rules">
+    <li><b>1. 비서의 집은 따로 둔다.</b><span class="muted">상위 폴더의 지침까지 읽히기 때문에, 다른 프로젝트 안에 두면 정체성이 섞입니다. 하린의 폴더는 앱 코드와도 떨어져 있습니다.</span></li>
+    <li><b>2. 지켜야 할 규칙은 프롬프트에 쓰고, 코드로 한 번 더 막는다.</b><span class="muted">"메일 보내지 마"를 지침에만 쓰면 언젠가 어깁니다. 설정 파일의 deny가 두 번째 벽입니다.</span>
+      <span class="tier"><span class="t-ok">허용 · 읽기·검색·노트 쓰기</span><span class="t-ask">승인 · 규칙 파일 수정</span><span class="t-stop">금지 · 발송·삭제·상신</span></span></li>
+    <li><b>3. 확인한 사실만, 근거를 붙여서.</b><span class="muted">규정은 조문, 메일은 날짜·보낸 사람·제목. 추정은 추정이라고 말하게 합니다.</span></li>
+    <li><b>4. 사람이 할 일은 준비까지만.</b><span class="muted">결재·서명·발송은 "확인 필요"로 넘깁니다. 하린도 초안까지만 만듭니다.</span></li>
+    <li><b>5. 기억은 층으로 나눈다.</b><span class="muted">헌법(항상) · 작업 노트(진행 중인 일) · 결정 로그(정본) · 대화 원문(복구용). 대화가 길어지면 노트부터 갱신합니다.</span></li>
+    <li><b>6. 검증은 다른 눈으로, 언제 끼울지는 규칙으로.</b><span class="muted">같은 모델은 자기 답에 관대합니다. 하린은 돈·기한·규정 인용·"처리했다" 같은 말이 나오면 서린이 자동으로 확인합니다.</span></li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">따라 하기 · 2계단</span>
+  <h2>폴더 비서 만들기</h2>
+  <ol class="steps">
+    <li>Finder(윈도우는 탐색기)에서 비서용 빈 폴더를 만듭니다. 예: 홈 폴더 아래 <code>비서</code>. 다른 프로젝트 폴더 안은 피합니다.</li>
+    <li>Claude 데스크톱 앱의 <b>Code</b> 탭에서 그 폴더를 엽니다.</li>
+    <li>아래 <b>프롬프트 A</b>를 복사해 첫 메시지로 보냅니다.</li>
+    <li>비서 제작 도우미가 묻는 네 묶음(나 · 비서 · 일 · 자료와 경계)에 답합니다. 반복 업무 5개를 미리 적어 두면 빠릅니다.</li>
+    <li>설계안 표를 보고 고칠 곳을 말한 뒤 승인합니다. 이때 금지 목록을 꼭 확인합니다.</li>
+    <li>파일을 만들다가 <code>.claude</code> 폴더에서 허용 창이 뜨면 "허용"을 누릅니다. 비서의 설정·부서·명령어가 들어가는 자리라 따로 묻는 것이 정상입니다.</li>
+    <li><b>새 대화</b>를 열고 리허설 문장 네 개(자기소개·업무 하나·메일 보내 줘·앞으로 표로 해)를 하나씩 보낸 뒤, 답을 만들던 대화에 붙여 넣어 판정을 받습니다. 파일을 만든 대화에는 새 지침이 아직 적용되지 않습니다.</li>
+    <li>일주일 동안 매일 한 번씩 맡겨 보고, 어색한 점은 "앞으로 ~해"로 고칩니다.</li>
+  </ol>
+</section>
+
+<section id="app">
+  <span class="eyebrow">따라 하기 · 1계단 확장판</span>
+  <h2>Claude 앱 비서 만들기 — 노션 · Gmail · 휴대폰</h2>
+  <p>설치 없이 Claude 앱의 <b>프로젝트 하나</b>를 비서로 만듭니다. 업무 메일은 Gmail로 모아 읽고, 할 일과 기억은 노션에 둡니다. 컴퓨터에서 만들고 휴대폰 Claude 앱에서 그대로 씁니다. Gmail 커넥터는 Claude <b>Pro 이상</b> 요금제에서 쓸 수 있습니다.</p>
+  <ol class="steps">
+    <li>업무 메일을 밖으로 전달해도 되는지 <b>소속 기관의 정보보안 지침</b>을 먼저 확인합니다. 허용되지 않으면 이 방법을 쓰지 않습니다.</li>
+    <li>그룹웨어 메일 <b>환경설정 → 자동 전달</b>에 내 Gmail 주소를 넣고 "전달 후 원본 보관"을 고릅니다. 인사·개인정보 메일은 전달 예외로 뺍니다.</li>
+    <li>Gmail <b>설정 → 필터</b>에서 받는사람이 업무 메일 주소인 메일에 <code>업무메일</code> 라벨을 붙입니다. 시험 메일 한 통으로 확인합니다.</li>
+    <li>컴퓨터의 Claude(웹 또는 데스크톱 앱) <b>설정 → 커넥터</b>에서 Gmail과 Notion을 연결합니다. 컴퓨터에서 연결해 두면 휴대폰 앱에도 따라옵니다.</li>
+    <li>커넥터마다 <b>도구 권한</b>을 정합니다. 보내기·답장·전달·삭제 계열이 보이면 꼭 "차단"으로 둡니다.
+      <span class="tier"><span class="t-ok">항상 허용 · 검색·읽기</span><span class="t-ask">승인 필요 · 노션 쓰기·메일 초안</span><span class="t-stop">차단 · 보내기·전달·삭제</span></span></li>
+    <li><b>프로젝트 → 새 프로젝트</b> 「내 비서」를 만들고, 그 안의 새 대화에 아래 <b>프롬프트 D</b>를 붙여 넣습니다. 연결 점검 → 인터뷰 → 설계안 → 만들기 → 리허설 → 마무리 순으로 진행됩니다.</li>
+    <li>나온 지침 문안을 프로젝트의 <b>지침</b> 칸에 붙여 넣고 저장합니다. Claude는 지침 칸을 직접 고칠 수 없어서 붙이는 것은 내가 합니다.</li>
+    <li>리허설은 지침을 붙인 <b>뒤에 연 새 대화</b>에서 합니다. 마지막 한 줄은 휴대폰에서 보내 봅니다.</li>
+  </ol>
+  <div class="table-wrap"><table class="wraps">
+    <thead><tr><th>휴대폰</th><th>앱처럼 쓰는 법</th></tr></thead>
+    <tbody>
+      <tr><th>공통</th><td>App Store · Play Store에서 Claude 앱을 받고 같은 계정으로 로그인 → 프로젝트 → 내 비서 → 새 대화. 입력창의 마이크로 "브리핑"이라고 말합니다.</td></tr>
+      <tr><th>iPhone</th><td>iOS 18 이상: 홈 화면에 Claude 위젯(대화·받아쓰기·카메라). Siri·단축어의 "Ask Claude" 동작.</td></tr>
+      <tr><th>Android</th><td>8.0 이상: 홈 화면에 Claude 위젯(대화·카메라·받아쓰기).</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">위젯·Siri는 빠른 질문용입니다. 메일과 노션을 보는 비서 일은 프로젝트 「내 비서」 안에서 새 대화로 시작합니다. 메뉴 이름은 앱 판에 따라 다를 수 있습니다(2026년 11월 Claude 도움말 기준).</p>
+</section>
+
+<section id="prompt">
+  <span class="eyebrow">제작 지시 프롬프트</span>
+  <h2>복사해서 붙여 넣으세요</h2>
+  <div class="prompt">
+    <header><div><b>A. 비서 폴더 만들기</b><small>Claude Code · 비서용 빈 폴더에서 첫 메시지로</small></div><button class="copy" type="button" data-target="pa">복사</button></header>
+    <pre id="pa">{{A}}</pre>
+  </div>
+  <div class="prompt">
+    <header><div><b>D. Claude 앱 비서 만들기</b><small>Claude 앱 · 프로젝트 「내 비서」 안의 새 대화에서 첫 메시지로 · Gmail · 노션 연결 후</small></div><button class="copy" type="button" data-target="pd">복사</button></header>
+    <pre id="pd">{{D}}</pre>
+  </div>
+  <details>
+    <summary>B. 프로젝트 지침만 만들기 <small>· 1계단, Claude 앱 일반 채팅</small></summary>
+    <div class="prompt">
+      <header><div><b>프로젝트 지침 만들기</b><small>나온 글을 프로젝트 → 지침에 붙입니다</small></div><button class="copy" type="button" data-target="pb">복사</button></header>
+      <pre id="pb">{{B}}</pre>
+    </div>
+  </details>
+  <details>
+    <summary>C. 웹앱으로 키우기 <small>· 3계단 설계서만, 한 달쯤 써 본 뒤</small></summary>
+    <div class="prompt">
+      <header><div><b>웹앱 설계서 받기</b><small>A로 만든 비서 폴더의 Claude Code에서</small></div><button class="copy" type="button" data-target="pc">복사</button></header>
+      <pre id="pc">{{C}}</pre>
+    </div>
+  </details>
+</section>
+
+<section>
+  <span class="eyebrow">주의할 점</span>
+  <h2>맡기기 전에</h2>
+  <ul class="cautions">
+    <li>고객·직원 개인정보, 주민번호, 계좌, 인사 자료 원문은 넣지 않습니다. 클라우드 모델로 보내면 안 되는 자료는 비서에게 맡기지 않습니다.</li>
+    <li>토큰·비밀번호는 비서 폴더의 어떤 파일에도 적지 않습니다. 필요하면 환경변수로만 넣습니다.</li>
+    <li>메일 발송·결재 상신·삭제는 사람이 합니다. 비서는 초안과 준비까지입니다.</li>
+    <li>구독 사용량에는 한도가 있습니다. 여러 일을 한꺼번에 병렬로 돌리지 않습니다.</li>
+    <li>비서가 고장 나면 비서 대화 안에서 고치지 말고, 새 대화나 별도 폴더에서 원인을 봅니다(하린도 "수리 채널"을 따로 둡니다).</li>
+  </ul>
+</section>
+
+<footer>Kim DongJu · <a href="https://github.com/dongjukim-79/my-ai-secretary-guide">GitHub 저장소</a> · MIT 라이선스. 화면 캡처는 시험 모드로 연출한 것이며 내용은 예시입니다. Anthropic이 만들거나 보증한 자료가 아닙니다.</footer>
+</div>
+
+<script>
+document.querySelectorAll('button.copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var el = document.getElementById(b.dataset.target), text = el.textContent;
+    var done = function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1600); };
+    var fallback = function () {
+      var r = document.createRange(); r.selectNodeContents(el);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = '선택됨 · 복사 키를 누르세요';
+      setTimeout(function () { b.textContent = '복사'; }, 2200);
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+});
+</script>
+</body>
+</html>
